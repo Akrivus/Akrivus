@@ -1,15 +1,17 @@
 <script>
   import SvelteMarkdown from 'svelte-markdown';
-
   import { onMount } from 'svelte';
 
-  export let src;
+  export let src = undefined;
+  export let source = undefined;
 
-  let text;
-
-  $: source = text;
-  
-  onMount(() => fetch(src).then(async res => text = await res.text()));
+  onMount(async () => {
+    if (!src) return;
+    const response = await fetch(src);
+    source = response.ok ? await response.text() : 'This content could not be loaded.';
+  });
 </script>
 
-<SvelteMarkdown {source} />
+{#if source}
+  <SvelteMarkdown {source} />
+{/if}
